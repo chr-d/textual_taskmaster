@@ -1,0 +1,58 @@
+#select-boxes{
+    height: 4;
+}
+ListItem{
+    padding: 0 0 0 1;
+    border: solid $border;
+}
+#title {
+    text-style: bold;
+    padding: 1 1 0 1;
+}
+#notes {
+    padding: 1 1 0 2;
+}
+#due-date {
+    padding: 1 1 0 1;
+    content-align: right bottom;
+}
+#index {
+    display: none;
+}
+ModalScreen {
+    align: center middle;
+}
+#dialog {
+    padding: 2;
+    width: 80%;
+    height: 80%;
+}
+ModalScreen Horizontal {
+    align: center middle;
+}
+ModalScreen Button {
+    margin: 1 5 0 5;
+}
+#notes_input {
+    height: 1fr;
+}
+#notes_input_edit{ 
+    height: 1fr;
+}
+#search-dialog {
+    padding: 2;
+    width: auto;
+    height: auto;
+}
+#search_input {
+    width: 1fr;
+}
+ListItem.overdue {
+    border: $error;
+}
+ListItem.today {
+    border: $warning;
+}
+ListItem.soon {
+    border: $success;
+}
