@@ -564,10 +564,10 @@ class TaskMaster(App):
         )
         self.filter_select = MultiSelectDropdown(
             [
-                ("Overdue", "overdue", True),
-                ("Today", "today", True),
-                ("Upcoming", "upcoming", True),
-                ("No due date", "no_due_date", True),
+                ("Overdue", "overdue", False),
+                ("Today", "today", False),
+                ("Upcoming", "upcoming", False),
+                ("No due date", "no_due_date", False),
                 ("Completed", "completed", False),
             ],
             title="Filter",
