@@ -532,6 +532,10 @@ class Search(ModalScreen[str | None]):
 
 # Main view
 class TaskMaster(App):
+    def __init__(self):
+        super().__init__()
+        self.current_search = ""
+
     CSS_PATH = "todolist.tcss"
 
     BINDINGS = [
@@ -540,6 +544,7 @@ class TaskMaster(App):
         Binding("ctrl+e", "edit_task", "Edit Task"),
         Binding("ctrl+s", "search", "Search"),
         Binding("space", "toggle_completed", "Toggle Complete"),
+        Binding("ctrl+shift+s", "clear_search", "Clear Search", show=False),
         Binding("ctrl+r", "reload_list", "Reload List", show=False),
         Binding("ctrl+x", "show_classes", "Show Classes", show=False),
     ]
@@ -570,6 +575,7 @@ class TaskMaster(App):
         )
 
         yield Header(show_clock=True)
+        yield Static("", id="search_banner", classes="hidden")
         yield Vertical(
             Horizontal(
                 self.sort_select,
@@ -581,6 +587,9 @@ class TaskMaster(App):
         yield Footer()
 
     def action_reload_list(self, search=None):
+        if search is not None:
+            self.current_search = search.strip().lower()
+
         task_list = load_tasks()
         selection_list = self.query_one(SelectionList)
         selected_filters = selection_list.selected
@@ -593,13 +602,13 @@ class TaskMaster(App):
             display_list = sort_by_due_date_desc(filtered_list)
         else:
             display_list = filtered_list
-        if search:
-            search_lower = search.lower()
+
+        if self.current_search:
             display_list = [
                 task
                 for task in display_list
-                if search_lower in task.get("title", "").lower()
-                or search_lower in task.get("notes", "").lower()
+                if self.current_search in task.get("title", "").lower()
+                or self.current_search in task.get("notes", "").lower()
             ]
 
         task_list = display_list
@@ -664,9 +673,27 @@ class TaskMaster(App):
     def action_search(self):
         self.push_screen(Search(), self.on_search_result)
 
+    def action_clear_search(self):
+        self.current_search = ""
+        self.update_search_banner()
+        self.action_reload_list()
+
     def on_search_result(self, value):
         if value is not None:
-            self.action_reload_list(value)
+            self.current_search = value
+            self.update_search_banner()
+            self.action_reload_list()
+
+    def update_search_banner(self):
+        banner = self.query_one("#search_banner", Static)
+        if self.current_search:
+            banner.update(
+                f'🔎 Search active: "{self.current_search}" | Press Ctrl + Shift + S to clear'
+            )
+            banner.remove_class("hidden")
+        else:
+            banner.update("")
+            banner.add_class("hidden")
 
     def on_select_changed(self, event: Select.Changed):
         self.action_reload_list()

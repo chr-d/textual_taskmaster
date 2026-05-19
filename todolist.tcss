@@ -1,3 +1,9 @@
+#search_banner {
+    height: 1;
+    padding: 0 1;
+    background: $accent;
+    color: $text;
+}
 #select-boxes{
     height: 4;
     width: 100%
@@ -66,4 +72,7 @@ ModalScreen Button {
 }
 #search_input {
     width: 1fr;
+}
+.hidden {
+    display: none;
 }
