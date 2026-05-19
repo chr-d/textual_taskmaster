@@ -12,6 +12,7 @@ from textual.widget import Widget
 from textual.widgets import Static, SelectionList
 from textual.widgets.selection_list import Selection
 
+
 T = TypeVar("T")
 
 
@@ -80,6 +81,8 @@ class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
         super().__init__(id=id)
         self.title = title
         self._options: list[tuple[str, T, bool]] = []
+        self._return_focus_to: Widget | None = None
+
         for item in options:
             if len(item) == 3:
                 label, value, initial = item
@@ -114,13 +117,15 @@ class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
         self.set_class(expanded, "-open")
         if expanded:
             self._selection_list().focus()
-        else:
-            self.focus()
+        elif self._return_focus_to is not None and self._return_focus_to.is_mounted:
+            self._return_focus_to.focus()
 
     def watch_selected_values(self, values: list[T]) -> None:
         self.post_message(self.Changed(self, values))
 
     def action_toggle_popup(self) -> None:
+        if not self.expanded:
+            self._return_focus_to = self.app.focused
         self.expanded = not self.expanded
 
     def action_close_popup(self) -> None:
