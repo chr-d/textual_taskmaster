@@ -1,4 +1,4 @@
-#search_banner {
+#search-banner {
     height: 1;
     padding: 0 1;
     background: $accent;
@@ -8,10 +8,10 @@
     height: 4;
     width: 100%
 }
-#sort_select {
+#sort-select {
     width: 1fr;
 }
-#filter_select {
+#filter-select {
     width: 1fr;
 }
 ListItem{
@@ -59,10 +59,10 @@ ModalScreen Horizontal {
 ModalScreen Button {
     margin: 1 2;
 }
-#notes_input {
+#notes-input {
     height: 1fr;
 }
-#notes_input_edit{ 
+#notes-input-edit{ 
     height: 1fr;
 }
 #search-dialog {
@@ -70,7 +70,7 @@ ModalScreen Button {
     width: auto;
     height: auto;
 }
-#search_input {
+#search-input {
     width: 1fr;
 }
 .hidden {

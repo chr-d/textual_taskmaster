@@ -411,13 +411,13 @@ class AddTask(ModalScreen[str | None]):
             Label("Add New Task"),
             Input(
                 placeholder="Title",
-                id="title_input",
+                id="title-input",
                 validators=[
                     Function(lambda value: bool(value.strip()), "Title cannot be empty")
                 ],
             ),
-            TextArea(placeholder="Notes", id="notes_input"),
-            Input(placeholder="Due date YYYY-MM-DD", id="due_date_input"),
+            TextArea(placeholder="Notes", id="notesinput"),
+            Input(placeholder="Due date YYYY-MM-DD", id="due-date-input"),
             Horizontal(
                 Button("Submit", id="submit", variant="primary"),
                 Button("Cancel", id="cancel"),
@@ -463,16 +463,16 @@ class EditTask(ModalScreen[str | None]):
             Input(
                 placeholder="Title",
                 value=task_list[self.task_id]["title"],
-                id="title_input_edit",
+                id="title-input-edit",
                 validators=[
                     Function(lambda value: bool(value.strip()), "Title cannot be empty")
                 ],
             ),
-            TextArea(placeholder="Notes", id="notes_input_edit"),
+            TextArea(placeholder="Notes", id="notes-input-edit"),
             Input(
                 placeholder="Due date YYYY-MM-DD",
                 value=task_list[self.task_id]["due_date"],
-                id="due_date_input_edit",
+                id="due-date-input-edit",
             ),
             Horizontal(
                 Button("Submit", id="submit", variant="primary"),
@@ -521,7 +521,7 @@ class Search(ModalScreen[str | None]):
         yield Vertical(
             Input(
                 placeholder="Search",
-                id="search_input",
+                id="search-input",
             ),
             id="search-dialog",
         )
@@ -559,7 +559,7 @@ class TaskMaster(App):
                 ("Default", "default"),
             ],
             value="default",
-            id="sort_select",
+            id="sort-select",
             prompt="Sort by",
         )
         self.filter_select = MultiSelectDropdown(
@@ -571,11 +571,11 @@ class TaskMaster(App):
                 ("Completed", "completed", False),
             ],
             title="Filter",
-            id="filter_select",
+            id="filter-select",
         )
 
         yield Header(show_clock=True)
-        yield Static("", id="search_banner", classes="hidden")
+        yield Static("", id="search-banner", classes="hidden")
         yield Vertical(
             Horizontal(
                 self.sort_select,
