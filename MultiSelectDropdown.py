@@ -5,7 +5,7 @@ from typing import Generic, Iterable, TypeVar
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Container
-from textual.events import Blur, Click, DescendantBlur, MouseDown, MouseEvent
+from textual.events import Click, DescendantBlur
 from textual.message import Message
 from textual.reactive import reactive
 from textual.widget import Widget
