@@ -427,12 +427,12 @@ class AddTask(ModalScreen[str | None]):
 
     def on_button_pressed(self, event: Button.Pressed):
         if event.button.id == "submit":
-            title = self.query_one("#title_input", Input).value.strip()
+            title = self.query_one("#title-input", Input).value.strip()
             if not title:
                 self.notify("Title cannot be empty.", severity="error")
                 return
-            notes = self.query_one("#notes_input", TextArea).text
-            due_date = self.query_one("#due_date_input", Input).value.strip()
+            notes = self.query_one("#notes-input", TextArea).text
+            due_date = self.query_one("#due-date-input", Input).value.strip()
             is_valid, parsed_due_date = validate_due_date(due_date)
             if not is_valid:
                 self.notify("Invalid date format. Use YYYY-MM-DD.", severity="error")
@@ -483,17 +483,17 @@ class EditTask(ModalScreen[str | None]):
 
     def on_mount(self):
         task_list = load_tasks()
-        notes = self.query_one("#notes_input_edit", TextArea)
+        notes = self.query_one("#notes-input-edit", TextArea)
         notes.insert(task_list[self.task_id]["notes"])
 
     def on_button_pressed(self, event: Button.Pressed):
         if event.button.id == "submit":
-            title = self.query_one("#title_input_edit", Input).value.strip()
+            title = self.query_one("#title-input-edit", Input).value.strip()
             if not title:
                 self.notify("Title cannot be empty.", severity="error")
                 return
-            notes = self.query_one("#notes_input_edit", TextArea).text
-            due_date = self.query_one("#due_date_input_edit", Input).value.strip()
+            notes = self.query_one("#notes-input-edit", TextArea).text
+            due_date = self.query_one("#due-date-input-edit", Input).value.strip()
             is_valid, parsed_due_date = validate_due_date(due_date)
             if not is_valid:
                 self.notify("Invalid date format. Use YYYY-MM-DD.", severity="error")
@@ -685,7 +685,7 @@ class TaskMaster(App):
             self.action_reload_list()
 
     def update_search_banner(self):
-        banner = self.query_one("#search_banner", Static)
+        banner = self.query_one("#search-banner", Static)
         if self.current_search:
             banner.update(
                 f'🔎 Search active: "{self.current_search}" | Press Ctrl + Shift + S to clear'
