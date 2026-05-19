@@ -5,7 +5,7 @@ from typing import Generic, Iterable, TypeVar
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Container
-from textual.events import MouseEvent
+from textual.events import Blur, Click, DescendantBlur, MouseDown, MouseEvent
 from textual.message import Message
 from textual.reactive import reactive
 from textual.widget import Widget
@@ -19,7 +19,11 @@ T = TypeVar("T")
 class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
     BINDINGS = [
         Binding("enter,space", "toggle_popup", "Open/Close", show=False),
-        Binding("escape", "close_popup", "Close", show=False),
+        Binding(
+            "escape",
+            "close_popup",
+            "Close",
+        ),
     ]
 
     DEFAULT_CSS = """
@@ -64,6 +68,7 @@ class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
 
     expanded: reactive[bool] = reactive(False)
     selected_values: reactive[list[T]] = reactive([])
+    _restore_focus_on_close: bool = False
 
     class Changed(Message):
         def __init__(self, widget: "MultiSelectDropdown[T]", values: list[T]) -> None:
@@ -117,8 +122,10 @@ class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
         self.set_class(expanded, "-open")
         if expanded:
             self._selection_list().focus()
-        elif self._return_focus_to is not None and self._return_focus_to.is_mounted:
-            self._return_focus_to.focus()
+        elif self._restore_focus_on_close:
+            if self._return_focus_to is not None and self._return_focus_to.is_mounted:
+                self._return_focus_to.focus()
+        self._restore_focus_on_close = False
 
     def watch_selected_values(self, values: list[T]) -> None:
         self.post_message(self.Changed(self, values))
@@ -126,13 +133,20 @@ class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
     def action_toggle_popup(self) -> None:
         if not self.expanded:
             self._return_focus_to = self.app.focused
-        self.expanded = not self.expanded
+            self._restore_focus_on_close = False
+            self.expanded = True
+        else:
+            self._restore_focus_on_close = True
+            self.expanded = False
 
     def action_close_popup(self) -> None:
+        self._restore_focus_on_close = True
         self.expanded = False
 
-    def on_click(self, event: MouseEvent) -> None:
-        self.action_toggle_popup()
+    def on_click(self, event: Click) -> None:
+        if event.control is self._summary():
+            self.expanded = not self.expanded
+            event.stop()
 
     def on_selection_list_selection_toggled(
         self, event: SelectionList.SelectionToggled[T]
@@ -143,3 +157,8 @@ class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
         self, event: SelectionList.SelectedChanged[T]
     ) -> None:
         self.selected_values = list(self._selection_list().selected)
+
+    def on_descendant_blur(self, event: DescendantBlur) -> None:
+        if self.expanded:
+            self._restore_focus_on_close = False
+            self.expanded = False
