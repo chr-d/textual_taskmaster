@@ -1,6 +1,8 @@
 # Imports
 import json
+
 from datetime import datetime, date
+
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
@@ -19,6 +21,7 @@ from textual.widgets import (
     Static,
     TextArea,
 )
+
 from MultiSelectDropdown import MultiSelectDropdown
 
 # File path
@@ -132,35 +135,35 @@ def format_due_date_indicator(due_date_str, completed):
         return ""
 
 
-# Filter functions
-def filter_overdue(task_list):
-    return [
-        task
-        for task in task_list
-        if task.get("due_date")
-        and is_overdue(task["due_date"])
-        and not task["completed"]
-    ]
+# Filter functions (not used)
+# def filter_overdue(task_list):
+#     return [
+#         task
+#         for task in task_list
+#         if task.get("due_date")
+#         and is_overdue(task["due_date"])
+#         and not task["completed"]
+#     ]
 
 
-def filter_today(task_list):
-    return [
-        task
-        for task in task_list
-        if task.get("due_date") and is_today(task["due_date"])
-    ]
+# def filter_today(task_list):
+#     return [
+#         task
+#         for task in task_list
+#         if task.get("due_date") and is_today(task["due_date"])
+#     ]
 
 
-def filter_upcoming(task_list):
-    return [
-        task
-        for task in task_list
-        if task.get("due_date") and is_upcoming(task["due_date"])
-    ]
+# def filter_upcoming(task_list):
+#     return [
+#         task
+#         for task in task_list
+#         if task.get("due_date") and is_upcoming(task["due_date"])
+#     ]
 
 
-def filter_no_due_date(task_list):
-    return [task for task in task_list if not task.get("due_date")]
+# def filter_no_due_date(task_list):
+#     return [task for task in task_list if not task.get("due_date")]
 
 
 # New filters
@@ -168,30 +171,31 @@ def task_matches(task, selected_filters):
     due_date = task.get("due_date")
     completed = task.get("completed", False)
 
-    # No filters selected: keep everything.
-    # if not selected_filters:
-    #     return True
+    date_filters = set(selected_filters) & {
+        "overdue",
+        "today",
+        "upcoming",
+        "no_due_date",
+    }
 
-    # Match any selected filter.
-    if (
-        "overdue" in selected_filters
-        and due_date
-        and not completed
-        and is_overdue(due_date)
-    ):
-        return True
-    if "today" in selected_filters and due_date and is_today(due_date):
-        return True
-    if "upcoming" in selected_filters and due_date and is_upcoming(due_date):
-        return True
-    if "no_due_date" in selected_filters and not due_date:
-        return True
-    if "completed" in selected_filters and completed:
-        return True
-    if "not_completed" in selected_filters and not completed:
-        return True
+    if date_filters:
+        date_ok = False
+        if "overdue" in date_filters and due_date and is_overdue(due_date):
+            if "completed" in selected_filters or not completed:
+                date_ok = True
+        if "today" in date_filters and due_date and is_today(due_date):
+            date_ok = True
+        if "upcoming" in date_filters and due_date and is_upcoming(due_date):
+            date_ok = True
+        if "no_due_date" in date_filters and not due_date:
+            date_ok = True
+        if not date_ok:
+            return False
 
-    return False
+    if "completed" not in selected_filters and completed:
+        return False
+
+    return True
 
 
 # Sort functions
@@ -245,62 +249,62 @@ def add(title: str, notes: str, due_date: str):
 
 
 # List tasks (not used)
-def list(filter: int, sort: int, search: str):
-    """
-    List tasks
-    """
-    task_list = load_tasks()
-    if task_list == []:
-        print("No tasks yet.")
+# def list(filter: int, sort: int, search: str):
+#     """
+#     List tasks
+#     """
+#     task_list = load_tasks()
+#     if task_list == []:
+#         print("No tasks yet.")
 
-    if search:
-        matches = []
-        for task in task_list:
-            if (
-                search.lower() in task["title"].lower()
-                or search.lower() in task["notes"].lower()
-            ):
-                matches.append(task)
-        task_list = matches
-        if not matches:
-            print("No matching tasks found.")
-            return
+#     if search:
+#         matches = []
+#         for task in task_list:
+#             if (
+#                 search.lower() in task["title"].lower()
+#                 or search.lower() in task["notes"].lower()
+#             ):
+#                 matches.append(task)
+#         task_list = matches
+#         if not matches:
+#             print("No matching tasks found.")
+#             return
 
-    match filter:
-        case 1:
-            filtered_list = task_list
-        case 2:
-            filtered_list = filter_overdue(task_list)
-        case 3:
-            filtered_list = filter_today(task_list)
-        case 4:
-            filtered_list = filter_upcoming(task_list)
-        case 5:
-            filtered_list = filter_no_due_date(task_list)
-        case _:
-            print("\x1b[91mFilter must be a number 1-5.\x1b[0m")
-            return -1
+#     match filter:
+#         case 1:
+#             filtered_list = task_list
+#         case 2:
+#             filtered_list = filter_overdue(task_list)
+#         case 3:
+#             filtered_list = filter_today(task_list)
+#         case 4:
+#             filtered_list = filter_upcoming(task_list)
+#         case 5:
+#             filtered_list = filter_no_due_date(task_list)
+#         case _:
+#             print("\x1b[91mFilter must be a number 1-5.\x1b[0m")
+#             return -1
 
-    if not filtered_list:
-        print("No tasks match the selected filter.")
-        return
+#     if not filtered_list:
+#         print("No tasks match the selected filter.")
+#         return
 
-    match sort:
-        case 1:
-            display_list = sort_by_due_date_asc(filtered_list)
-        case 2:
-            display_list = sort_by_due_date_desc(filtered_list)
-        case _:
-            display_list = filtered_list
-    print(f"{'-' * 50}")
-    for task in display_list:
-        indicator = format_due_date_indicator(task.get("due_date"), task["completed"])
-        due_date_display = task.get("due_date") or "No due date"
-        print(
-            f"ID: {task['id']}\t{indicator}\n{task['title']}\n{task['notes']}\n"
-            f"Completed: {task['completed']}\nDue: {due_date_display}\n"
-            f"{'-' * 50}"
-        )
+#     match sort:
+#         case 1:
+#             display_list = sort_by_due_date_asc(filtered_list)
+#         case 2:
+#             display_list = sort_by_due_date_desc(filtered_list)
+#         case _:
+#             display_list = filtered_list
+#     print(f"{'-' * 50}")
+#     for task in display_list:
+#         indicator = format_due_date_indicator(task.get("due_date"), task["completed"])
+#         due_date_display = task.get("due_date") or "No due date"
+#         print(
+#             f"ID: {task['id']}\t{indicator}\n{task['title']}\n{task['notes']}\n"
+#             f"Completed: {task['completed']}\nDue: {due_date_display}\n"
+#             f"{'-' * 50}"
+#         )
 
 
 # Edit tasks
@@ -390,7 +394,7 @@ def delete(task_id: int):
         return False
 
 
-# Start of new Textual code
+# Start of Textual code
 
 
 # Add Task Window
@@ -610,7 +614,9 @@ class TaskMaster(App):
                         f"Due: {task.get('due_date') or 'No due date'}", id="due-date"
                     ),
                     Static(str(task["id"]), id="index"),
-                    classes=format_due_date_indicator(
+                    classes="completed"
+                    if task["completed"]
+                    else format_due_date_indicator(
                         task.get("due_date"), task["completed"]
                     ),
                 )

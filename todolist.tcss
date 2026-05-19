@@ -2,6 +2,12 @@
     height: 4;
     width: 100%
 }
+#sort_select {
+    width: 1fr;
+}
+#filter_select {
+    width: 1fr;
+}
 ListItem{
     padding: 0 0 0 1;
     border: solid $border;
@@ -20,13 +26,25 @@ ListItem{
 #index {
     display: none;
 }
-ModalScreen {
-    align: center middle;
+ListItem.overdue {
+    border: $error;
+}
+ListItem.today {
+    border: $warning;
+}
+ListItem.soon {
+    border: $success;
+}
+ListItem.completed {
+    opacity: 0.5;
 }
 #dialog {
     padding: 2;
     width: 80%;
     height: 80%;
+}
+ModalScreen {
+    align: center middle;
 }
 ModalScreen Horizontal {
     align: center top;
@@ -47,20 +65,5 @@ ModalScreen Button {
     height: auto;
 }
 #search_input {
-    width: 1fr;
-}
-ListItem.overdue {
-    border: $error;
-}
-ListItem.today {
-    border: $warning;
-}
-ListItem.soon {
-    border: $success;
-}
-#sort_select {
-    width: 1fr;
-}
-#filter_select {
     width: 1fr;
 }
