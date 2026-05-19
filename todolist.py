@@ -450,8 +450,8 @@ class EditTask(ModalScreen[str | None]):
     BINDINGS = [("escape", "close", "Close")]
 
     def __init__(self, task_id):
-        self.task_id = task_id
         super().__init__()
+        self.task_id = task_id
 
     def action_close(self):
         self.dismiss(None)
