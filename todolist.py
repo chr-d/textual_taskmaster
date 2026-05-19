@@ -5,9 +5,11 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
+from textual.selection import Selection
 from textual.validation import Function
 from textual.widgets import (
     Button,
+    Collapsible,
     Footer,
     Header,
     Input,
@@ -15,6 +17,7 @@ from textual.widgets import (
     ListItem,
     ListView,
     Select,
+    SelectionList,
     Static,
     TextArea,
 )
@@ -159,6 +162,37 @@ def filter_upcoming(task_list):
 
 def filter_no_due_date(task_list):
     return [task for task in task_list if not task.get("due_date")]
+
+
+# New filters
+def task_matches(task, selected_filters):
+    due_date = task.get("due_date")
+    completed = task.get("completed", False)
+
+    # No filters selected: keep everything.
+    # if not selected_filters:
+    #     return True
+
+    # Match any selected filter.
+    if (
+        "overdue" in selected_filters
+        and due_date
+        and not completed
+        and is_overdue(due_date)
+    ):
+        return True
+    if "today" in selected_filters and due_date and is_today(due_date):
+        return True
+    if "upcoming" in selected_filters and due_date and is_upcoming(due_date):
+        return True
+    if "no_due_date" in selected_filters and not due_date:
+        return True
+    if "completed" in selected_filters and completed:
+        return True
+    if "not_completed" in selected_filters and not completed:
+        return True
+
+    return False
 
 
 # Sort functions
@@ -311,10 +345,13 @@ def mark_done(task_id: int):
         print("No tasks yet.")
         return None
     if validate_task_id(task_list, task_id):
-        task_list[task_id]["completed"] = True
-        save_tasks(task_list)
-        print("\x1b[92mTask marked complete.\x1b[0m")
-        return True
+        if not task_list[task_id]["completed"]:
+            task_list[task_id]["completed"] = True
+            save_tasks(task_list)
+            print("\x1b[92mTask marked complete.\x1b[0m")
+            return True
+        else:
+            return False
 
 
 # Mark task undone
@@ -327,10 +364,13 @@ def mark_undone(task_id: int):
         print("No tasks yet.")
         return None
     if validate_task_id(task_list, task_id):
-        task_list[task_id]["completed"] = False
-        save_tasks(task_list)
-        print("\x1b[92mTask marked not complete.\x1b[0m")
-        return True
+        if task_list[task_id]["completed"]:
+            task_list[task_id]["completed"] = False
+            save_tasks(task_list)
+            print("\x1b[92mTask marked not complete.\x1b[0m")
+            return True
+        else:
+            return False
 
 
 # Delete task
@@ -357,6 +397,8 @@ def delete(task_id: int):
 # Add Task Window
 class AddTask(ModalScreen[str | None]):
     BINDINGS = [("escape", "close", "Close")]
+
+    AUTO_FOCUS = "Input"
 
     def action_close(self):
         self.dismiss(None)
@@ -493,9 +535,10 @@ class TaskMaster(App):
         Binding("ctrl+a", "add_task", "Add Task"),
         Binding("ctrl+d", "delete_selected", "Delete Task"),
         Binding("ctrl+e", "edit_task", "Edit Task"),
-        Binding("ctrl+r", "reload_list", "Reload List"),
         Binding("ctrl+s", "search", "Search"),
-        Binding("ctrl+c", "show_classes", "Show Classes"),
+        Binding("space", "toggle_completed", "Toggle Complete"),
+        Binding("ctrl+r", "reload_list", "Reload List", show=False),
+        Binding("ctrl+x", "show_classes", "Show Classes", show=False),
     ]
     AUTO_FOCUS = "ListView"
 
@@ -511,58 +554,66 @@ class TaskMaster(App):
             id="sort_select",
             prompt="Sort by",
         )
-        self.filter_select = Select(
-            [
-                ("Overdue", "overdue"),
-                ("Today", "today"),
-                ("Upcoming", "upcoming"),
-                ("No due date", "no_due_date"),
-                ("None", "none"),
-            ],
-            value="none",
+        self.filter_select = SelectionList(
+            Selection(
+                "Overdue",
+                "overdue",
+            ),
+            Selection(
+                "Today",
+                "today",
+            ),
+            Selection(
+                "Upcoming",
+                "upcoming",
+            ),
+            Selection(
+                "No due date",
+                "no_due_date",
+            ),
+            Selection(
+                "Completed",
+                "completed",
+            ),
             id="filter_select",
-            prompt="Filter by",
         )
+        self.filter_select.select("overdue")
+        self.filter_select.select("today")
+        self.filter_select.select("upcoming")
+        self.filter_select.select("no_due_date")
 
         yield Header(show_clock=True)
         yield Vertical(
-            Horizontal(self.sort_select, self.filter_select, id="select-boxes"),
+            Horizontal(
+                self.sort_select,
+                Collapsible(self.filter_select, id="filter-toggle", title="Filter"),
+                id="select-boxes",
+            ),
             ListView(),
         )
         yield Footer()
 
     def action_reload_list(self, search=None):
         task_list = load_tasks()
-        match self.filter_select.value:
-            case "none":
-                filtered_list = task_list
-            case "overdue":
-                filtered_list = filter_overdue(task_list)
-            case "today":
-                filtered_list = filter_today(task_list)
-            case "upcoming":
-                filtered_list = filter_upcoming(task_list)
-            case "no_due_date":
-                filtered_list = filter_no_due_date(task_list)
-
-        match self.sort_select.value:
-            case "due_asc":
-                display_list = sort_by_due_date_asc(filtered_list)
-            case "due_dec":
-                display_list = sort_by_due_date_desc(filtered_list)
-            case "default":
-                display_list = filtered_list
-
+        selection_list = self.query_one(SelectionList)
+        selected_filters = selection_list.selected
+        filtered_list = [
+            task for task in task_list if task_matches(task, selected_filters)
+        ]
+        if self.sort_select.value == "due_asc":
+            display_list = sort_by_due_date_asc(filtered_list)
+        elif self.sort_select.value == "due_dec":
+            display_list = sort_by_due_date_desc(filtered_list)
+        else:
+            display_list = filtered_list
         if search:
-            task_list = display_list
-            matches = []
-            for task in task_list:
-                if (
-                    search.lower() in task["title"].lower()
-                    or search.lower() in task["notes"].lower()
-                ):
-                    matches.append(task)
-            display_list = matches
+            search_lower = search.lower()
+            display_list = [
+                task
+                for task in display_list
+                if search_lower in task.get("title", "").lower()
+                or search_lower in task.get("notes", "").lower()
+            ]
 
         task_list = display_list
 
@@ -590,7 +641,7 @@ class TaskMaster(App):
             index_static = list_view.highlighted_child.query_one("#index", Static)
             index = int(index_static.content)
             if delete(index):
-                self.query_one(ListView).pop(index)
+                self.action_reload_list()
                 self.notify("Task deleted.")
             else:
                 self.notify("An error occurred. Task not deleted.", severity="error")
@@ -631,6 +682,9 @@ class TaskMaster(App):
     def on_select_changed(self, event: Select.Changed):
         self.action_reload_list()
 
+    def on_selection_list_selected_changed(self, event: SelectionList.SelectedChanged):
+        self.action_reload_list()
+
     def action_show_classes(self):
         list_view = self.query_one(ListView)
         for child in list_view.children:
@@ -638,6 +692,20 @@ class TaskMaster(App):
                 self.notify(f"Classes: {child.classes}")
                 return
         self.notify("No highlighted item")
+
+    def action_toggle_completed(self):
+        list_view = self.query_one(ListView)
+        if list_view.highlighted_child is not None:
+            index_static = list_view.highlighted_child.query_one("#index", Static)
+            index = int(index_static.content)
+            if mark_done(index):
+                self.action_reload_list()
+                self.notify("Task marked complete.")
+            elif mark_undone(index):
+                self.action_reload_list()
+                self.notify("Task marked not complete.")
+            else:
+                self.notify("An error occurred.", severity="error")
 
 
 if __name__ == "__main__":

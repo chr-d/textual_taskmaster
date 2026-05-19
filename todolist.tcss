@@ -28,10 +28,11 @@ ModalScreen {
     height: 80%;
 }
 ModalScreen Horizontal {
-    align: center middle;
+    align: center top;
+    width: 100%;
 }
 ModalScreen Button {
-    margin: 1 5 0 5;
+    margin: 1 2;
 }
 #notes_input {
     height: 1fr;
@@ -55,4 +56,19 @@ ListItem.today {
 }
 ListItem.soon {
     border: $success;
+}
+#filter_select{
+    overlay: screen;
+}
+#filter-toggle {
+    padding-bottom: 0;
+    padding-left: 0;
+
+    &.-collapsed{
+        padding-bottom: 1; 
+    } 
+    Contents {
+        padding: 1 0 0 0;
+        margin: 0 0 0 0;   
+    }
 }
