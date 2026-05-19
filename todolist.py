@@ -5,11 +5,9 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.selection import Selection
 from textual.validation import Function
 from textual.widgets import (
     Button,
-    Collapsible,
     Footer,
     Header,
     Input,
@@ -21,6 +19,7 @@ from textual.widgets import (
     Static,
     TextArea,
 )
+from MultiSelectDropdown import MultiSelectDropdown
 
 # File path
 FILE_PATH = "todolist.json"
@@ -554,39 +553,23 @@ class TaskMaster(App):
             id="sort_select",
             prompt="Sort by",
         )
-        self.filter_select = SelectionList(
-            Selection(
-                "Overdue",
-                "overdue",
-            ),
-            Selection(
-                "Today",
-                "today",
-            ),
-            Selection(
-                "Upcoming",
-                "upcoming",
-            ),
-            Selection(
-                "No due date",
-                "no_due_date",
-            ),
-            Selection(
-                "Completed",
-                "completed",
-            ),
+        self.filter_select = MultiSelectDropdown(
+            [
+                ("Overdue", "overdue", True),
+                ("Today", "today", True),
+                ("Upcoming", "upcoming", True),
+                ("No due date", "no_due_date", True),
+                ("Completed", "completed", False),
+            ],
+            title="Filter",
             id="filter_select",
         )
-        self.filter_select.select("overdue")
-        self.filter_select.select("today")
-        self.filter_select.select("upcoming")
-        self.filter_select.select("no_due_date")
 
         yield Header(show_clock=True)
         yield Vertical(
             Horizontal(
                 self.sort_select,
-                Collapsible(self.filter_select, id="filter-toggle", title="Filter"),
+                self.filter_select,
                 id="select-boxes",
             ),
             ListView(),
@@ -682,7 +665,7 @@ class TaskMaster(App):
     def on_select_changed(self, event: Select.Changed):
         self.action_reload_list()
 
-    def on_selection_list_selected_changed(self, event: SelectionList.SelectedChanged):
+    def on_multi_select_dropdown_changed(self, message: MultiSelectDropdown.Changed):
         self.action_reload_list()
 
     def action_show_classes(self):

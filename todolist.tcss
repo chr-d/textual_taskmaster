@@ -1,5 +1,6 @@
 #select-boxes{
     height: 4;
+    width: 100%
 }
 ListItem{
     padding: 0 0 0 1;
@@ -57,18 +58,9 @@ ListItem.today {
 ListItem.soon {
     border: $success;
 }
-#filter_select{
-    overlay: screen;
+#sort_select {
+    width: 1fr;
 }
-#filter-toggle {
-    padding-bottom: 0;
-    padding-left: 0;
-
-    &.-collapsed{
-        padding-bottom: 1; 
-    } 
-    Contents {
-        padding: 1 0 0 0;
-        margin: 0 0 0 0;   
-    }
+#filter_select {
+    width: 1fr;
 }
