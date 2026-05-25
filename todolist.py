@@ -416,7 +416,7 @@ class AddTask(ModalScreen[str | None]):
                     Function(lambda value: bool(value.strip()), "Title cannot be empty")
                 ],
             ),
-            TextArea(placeholder="Notes", id="notesinput"),
+            TextArea(placeholder="Notes", id="notes-input"),
             Input(placeholder="Due date YYYY-MM-DD", id="due-date-input"),
             Horizontal(
                 Button("Submit", id="submit", variant="primary"),
