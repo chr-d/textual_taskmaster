@@ -519,11 +519,7 @@ class Search(ModalScreen[str | None]):
 
     def compose(self) -> ComposeResult:
         yield Vertical(
-            Input(
-                placeholder="Search",
-                id="search-input",
-            ),
-            id="search-dialog",
+            Input(placeholder="Search", id="search-input"), id="search-dialog"
         )
 
     def on_input_submitted(self, event: Input.Submitted):

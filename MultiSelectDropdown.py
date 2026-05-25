@@ -19,11 +19,7 @@ T = TypeVar("T")
 class MultiSelectDropdown(Widget, Generic[T], can_focus=True):
     BINDINGS = [
         Binding("enter,space", "toggle_popup", "Open/Close", show=False),
-        Binding(
-            "escape",
-            "close_popup",
-            "Close",
-        ),
+        Binding("escape", "close_popup", "Close"),
     ]
 
     DEFAULT_CSS = """
